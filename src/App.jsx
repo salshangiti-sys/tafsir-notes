@@ -2,10 +2,11 @@ import { useState, useRef, useEffect } from "react";
 
 // ── نظام الألوان الأربعة ──
 const COLOR_SYSTEM = [
-  { key:"م", label:"أحكام فقهية", desc:"مسألة فقهية أو حكم رئيسي", color:"#FFF275", bg:"#FFF27522", border:"#FFF27566", dark:"#8a8600" },
-  { key:"خ", label:"خلاصة وترجيح",  desc:"خلاصة المسألة وترجيح القرطبي النهائي", color:"#D6B4FC", bg:"#D6B4FC22", border:"#D6B4FC66", dark:"#5a1f8a" },
-  { key:"د", label:"أدلة وأحاديث",  desc:"دليل، حديث نبوي، أو سبب نزول", color:"#A3E635", bg:"#A3E63522", border:"#A3E63566", dark:"#3d6600" },
-  { key:"ت", label:"لطائف تربوية", desc:"لفتة تربوية، موعظة، أو ملاحظة شخصية", color:"#FF9F1C", bg:"#FF9F1C22", border:"#FF9F1C66", dark:"#7a4000" },
+  { key:"م", label:"أحكام فقهية",   desc:"مسألة فقهية أو حكم رئيسي",              color:"#FFF275", bg:"#FFF27522", border:"#FFF27566", dark:"#8a8600" },
+  { key:"خ", label:"خلاصة وترجيح", desc:"خلاصة المسألة وترجيح القرطبي النهائي",  color:"#D6B4FC", bg:"#D6B4FC22", border:"#D6B4FC66", dark:"#5a1f8a" },
+  { key:"د", label:"أدلة وأحاديث", desc:"دليل، حديث نبوي، أو سبب نزول",          color:"#A3E635", bg:"#A3E63522", border:"#A3E63566", dark:"#3d6600" },
+  { key:"ت", label:"لطائف تربوية", desc:"لفتة تربوية، موعظة، أو ملاحظة شخصية",  color:"#FF9F1C", bg:"#FF9F1C22", border:"#FF9F1C66", dark:"#7a4000" },
+  { key:"ع", label:"معاني",          desc:"معاني الآية وشرح مفرداتها",              color:"#2196F3", bg:"#2196F322", border:"#2196F355", dark:"#0a47a0" },
 ];
 
 const TOPICS = [
@@ -270,9 +271,9 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
   } = opts;
 
   // ── Color helpers (print-safe: solid light backgrounds, dark text) ──
-  const MASALA_BG     = { م:"#FFF9D6", خ:"#F0E8FF", د:"#EDFAD4", ت:"#FFF0D6" };
-  const MASALA_BORDER = { م:"#e8d060", خ:"#b090e0", د:"#80cc40", ت:"#e08020" };
-  const MASALA_COLOR  = { م:"#6b5900", خ:"#4a1878", د:"#2d5200", ت:"#6b3000" };
+  const MASALA_BG     = { م:"#FFF9D6", خ:"#F0E8FF", د:"#EDFAD4", ت:"#FFF0D6", ع:"#E3F2FD" };
+  const MASALA_BORDER = { م:"#e8d060", خ:"#b090e0", د:"#80cc40", ت:"#e08020", ع:"#90c4f0" };
+  const MASALA_COLOR  = { م:"#6b5900", خ:"#4a1878", د:"#2d5200", ت:"#6b3000", ع:"#0a47a0" };
 
   // Color system cards for legend — print-safe solid backgrounds
   const CARD_STYLES = {
@@ -310,7 +311,7 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
     </div>
 
     <div style="margin-bottom:24px">
-      <div style="font-size:14px;font-weight:700;color:#7a5200;margin-bottom:12px;border-right:3px solid #C9A84C;padding-right:10px">نظام الألوان الأربعة</div>
+      <div style="font-size:14px;font-weight:700;color:#7a5200;margin-bottom:12px;border-right:3px solid #C9A84C;padding-right:10px">نظام الألوان الخمسة</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">${colorCards}</div>
     </div>
 
@@ -344,7 +345,7 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
       // masail with color-coded rows
       const masailRows = includeMasail ? (note.masail || []).filter(m => m?.trim()).map((m, i) => {
         const { colorKey, text } = (() => {
-          const match = m.match(/^([مخدت])\s*[—–-]\s*/);
+          const match = m.match(/^([مخدتع])\s*[—–-]\s*/);
           return match ? { colorKey: match[1], text: m.slice(match[0].length).trim() } : { colorKey: null, text: m.trim() };
         })();
         const bg  = colorKey ? MASALA_BG[colorKey]     : "#f5f5f533";
@@ -507,7 +508,7 @@ function Field({ label, value, color }) {
 function ColorLegend() {
   return (
     <div style={{ background:"#13132a", border:"1px solid #2a2a4a", borderRadius:14, padding:"16px 20px", marginBottom:20 }}>
-      <div style={{ color:"#8899bb", fontSize:11, fontWeight:700, marginBottom:12, letterSpacing:2 }}>نظام الألوان الأربعة — القرطبي</div>
+      <div style={{ color:"#8899bb", fontSize:11, fontWeight:700, marginBottom:12, letterSpacing:2 }}>نظام الألوان الخمسة — القرطبي</div>
       <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
         {COLOR_SYSTEM.map(cs => (
           <div key={cs.key} style={{ display:"flex", alignItems:"center", gap:10 }}>
@@ -548,7 +549,7 @@ const ARABIC_ORDINALS = ["الأولى","الثانية","الثالثة","ال�
 
 // ── Masail color prefix parser ──
 function parseMasalaColor(text = "") {
-  const match = text.match(/^([مخدت])\s*[—–-]\s*/);
+  const match = text.match(/^([مخدتع])\s*[—–-]\s*/);
   if (match) return { colorKey: match[1], text: text.slice(match[0].length).trim() };
   return { colorKey: null, text: text.trim() };
 }
@@ -556,7 +557,8 @@ function parseMasalaColor(text = "") {
 // ── Masail Editor ──
 // masail is array of { text: string, colorKey: string }
 function MasailEditor({ masail, onChange }) {
-  const [count, setCount] = useState(masail.length || 0);
+  const [count, setCount]         = useState(masail.length || 0);
+  const [dragIndex, setDragIndex] = useState(null);
 
   const handleCountChange = (n) => {
     const num = Math.min(20, Math.max(0, Number(n)));
@@ -602,7 +604,22 @@ function MasailEditor({ masail, onChange }) {
         {Array.from({ length: count }, (_, i) => {
           const item = masail[i] || { text: "", colorKey: "" };
           return (
-            <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
+            <div key={i}
+              draggable
+              onDragStart={() => setDragIndex(i)}
+              onDragOver={e => e.preventDefault()}
+              onDrop={() => {
+                if (dragIndex === null || dragIndex === i) return;
+                const next = [...masail];
+                const [moved] = next.splice(dragIndex, 1);
+                next.splice(i, 0, moved);
+                onChange(next);
+                setDragIndex(null);
+              }}
+              onDragEnd={() => setDragIndex(null)}
+              style={{ display:"flex", gap:8, alignItems:"flex-start", opacity: dragIndex === i ? 0.4 : 1, cursor:"grab" }}>
+              {/* مقبض السحب */}
+              <div style={{ flexShrink:0, color:"#444", fontSize:16, marginTop:10, cursor:"grab", userSelect:"none" }}>⠿</div>
               {/* رقم */}
               <div style={{ flexShrink:0, width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#C9A84C,#a07830)", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700, fontSize:13, color:"#fff", marginTop:8 }}>
                 {i+1}
@@ -654,9 +671,87 @@ function MasailEditor({ masail, onChange }) {
 }
 
 // ── Note Card ──
-function NoteCard({ note, index, onDelete, onTagClick }) {
-  const [open, setOpen] = useState(false);
+function NoteCard({ note, index, onDelete, onUpdate, onTagClick }) {
+  const [open, setOpen]       = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState(null);
+
   const ayah = note.ayahFrom === note.ayahTo ? note.ayahFrom : `${note.ayahFrom}–${note.ayahTo}`;
+
+  const startEdit = (e) => {
+    e.stopPropagation();
+    // Masail stored as strings "key — text"; convert to MasailEditor format
+    const masailObjs = (note.masail || []).map(m => {
+      const p = parseMasalaColor(m);
+      return { colorKey: p.colorKey || "", text: p.text };
+    });
+    setEditForm({ ...note, masail: masailObjs });
+    setEditing(true);
+    setOpen(true);
+  };
+
+  const saveEdit = () => {
+    // Convert masailObjs back to strings
+    const masailStrings = (editForm.masail || [])
+      .filter(m => m?.text?.trim())
+      .map(m => m.colorKey ? `${m.colorKey} — ${m.text}` : m.text);
+    const updated = { ...editForm, masail: masailStrings };
+    onUpdate(index, updated);
+    setEditing(false);
+  };
+
+  if (editing && editForm) {
+    return (
+      <div style={{ background:"#1a1a2e", border:"1px solid #C9A84C55", borderRadius:12, marginBottom:10, padding:"16px", direction:"rtl" }}>
+        <div style={{ color:"#C9A84C", fontWeight:700, fontSize:14, marginBottom:14 }}>✎ تعديل الملاحظة</div>
+
+        <div style={{ display:"flex", gap:8, marginBottom:10 }}>
+          <div style={{ flex:1 }}>
+            <Label>السورة</Label>
+            <input value={editForm.surah} onChange={e=>setEditForm(p=>({...p,surah:e.target.value}))}
+              style={{ background:"#0d0d1a", border:"1px solid #C9A84C33", borderRadius:8, color:"#e0e0e0", padding:"6px 10px", fontSize:13, fontFamily:"inherit", outline:"none", width:"100%", boxSizing:"border-box" }}/>
+          </div>
+          <div style={{ width:80 }}>
+            <Label>من آية</Label>
+            <input value={editForm.ayahFrom} onChange={e=>setEditForm(p=>({...p,ayahFrom:e.target.value}))}
+              style={{ background:"#0d0d1a", border:"1px solid #C9A84C33", borderRadius:8, color:"#e0e0e0", padding:"6px 10px", fontSize:13, fontFamily:"inherit", outline:"none", width:"100%", boxSizing:"border-box" }}/>
+          </div>
+          <div style={{ width:80 }}>
+            <Label>إلى آية</Label>
+            <input value={editForm.ayahTo} onChange={e=>setEditForm(p=>({...p,ayahTo:e.target.value}))}
+              style={{ background:"#0d0d1a", border:"1px solid #C9A84C33", borderRadius:8, color:"#e0e0e0", padding:"6px 10px", fontSize:13, fontFamily:"inherit", outline:"none", width:"100%", boxSizing:"border-box" }}/>
+          </div>
+        </div>
+
+        <div style={{ marginBottom:10 }}>
+          <Label>الأنواع</Label>
+          <ColorPicker selected={editForm.colorKeys||[]} onChange={v=>setEditForm(p=>({...p,colorKeys:v}))}/>
+        </div>
+
+        <div style={{ marginBottom:10 }}>
+          <Label>المعنى الإجمالي</Label>
+          <textarea value={editForm.meaning||""} onChange={e=>setEditForm(p=>({...p,meaning:e.target.value}))} rows={2}
+            style={{ background:"#0d0d1a", border:"1px solid #C9A84C33", borderRadius:8, color:"#e0e0e0", padding:"8px 12px", fontSize:13, fontFamily:"inherit", outline:"none", width:"100%", boxSizing:"border-box", resize:"vertical", lineHeight:1.8 }}/>
+        </div>
+
+        <MasailEditor masail={editForm.masail||[]} onChange={v=>setEditForm(p=>({...p,masail:v}))}/>
+
+        <div style={{ marginBottom:10 }}>
+          <Label>الفوائد والاستنباطات</Label>
+          <textarea value={editForm.reflection||""} onChange={e=>setEditForm(p=>({...p,reflection:e.target.value}))} rows={2}
+            style={{ background:"#0d0d1a", border:"1px solid #C9A84C33", borderRadius:8, color:"#e0e0e0", padding:"8px 12px", fontSize:13, fontFamily:"inherit", outline:"none", width:"100%", boxSizing:"border-box", resize:"vertical", lineHeight:1.8 }}/>
+        </div>
+
+        <div style={{ display:"flex", gap:8, marginTop:6 }}>
+          <button onClick={saveEdit}
+            style={{ background:"linear-gradient(135deg,#C9A84C,#a07830)", color:"#fff", border:"none", borderRadius:8, padding:"7px 20px", cursor:"pointer", fontFamily:"inherit", fontWeight:700, fontSize:13 }}>حفظ التعديلات ✓</button>
+          <button onClick={()=>setEditing(false)}
+            style={{ background:"transparent", color:"#777", border:"1px solid #333", borderRadius:8, padding:"7px 16px", cursor:"pointer", fontFamily:"inherit", fontSize:13 }}>إلغاء</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ background:"#1a1a2e", border:"1px solid #2a2a4a", borderRadius:12, marginBottom:10, overflow:"hidden" }}>
       <div onClick={()=>setOpen(!open)} style={{ padding:"12px 16px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
@@ -701,7 +796,7 @@ function NoteCard({ note, index, onDelete, onTagClick }) {
                           <div style={{ color:"#8899bb", fontSize:11 }}>المسألة {ARABIC_ORDINALS[i]||i+1}</div>
                           {colorKey && <HighlightBadge colorKey={colorKey} size="sm" />}
                         </div>
-                        <div style={{ color:"#ccc", fontSize:13, lineHeight:1.8, background:"#0d0d1a55", borderRadius:8, padding:"6px 10px", border:"1px solid #C9A84C22" }}>{text}</div>
+                        <div style={{ color:"#ccc", fontSize:13, lineHeight:1.8, whiteSpace:"pre-wrap", background:"#0d0d1a55", borderRadius:8, padding:"6px 10px", border:"1px solid #C9A84C22" }}>{text}</div>
                       </div>
                     </div>
                   );
@@ -711,7 +806,12 @@ function NoteCard({ note, index, onDelete, onTagClick }) {
           )}
 
           {note.reflection && <Field label="الفوائد والاستنباطات + ما استوقفني + استفسارات ✦" value={note.reflection} color="#C9A84C" />}
-          <button onClick={()=>onDelete(index)} style={{ marginTop:12, background:"#3a0000", color:"#ff6b6b", border:"1px solid #ff6b6b44", borderRadius:8, padding:"5px 14px", cursor:"pointer", fontSize:12 }}>حذف</button>
+          <div style={{ display:"flex", gap:8, marginTop:12 }}>
+            <button onClick={startEdit}
+              style={{ background:"#1a2a1a", color:"#C9A84C", border:"1px solid #C9A84C44", borderRadius:8, padding:"5px 14px", cursor:"pointer", fontSize:12 }}>تعديل ✎</button>
+            <button onClick={()=>onDelete(index)}
+              style={{ background:"#3a0000", color:"#ff6b6b", border:"1px solid #ff6b6b44", borderRadius:8, padding:"5px 14px", cursor:"pointer", fontSize:12 }}>حذف</button>
+          </div>
         </div>
       )}
     </div>
@@ -937,11 +1037,12 @@ function AyahMindMap({ note, width }) {
     خ: { fill:"#D6B4FC33", stroke:"#D6B4FC", text:"#5a1f8a",  badge:"#D6B4FC" },
     د: { fill:"#A3E63533", stroke:"#A3E635", text:"#3d6600",  badge:"#A3E635" },
     ت: { fill:"#FF9F1C33", stroke:"#FF9F1C", text:"#7a4000",  badge:"#FF9F1C" },
+    ع: { fill:"#2196F333", stroke:"#2196F3", text:"#0a47a0",  badge:"#2196F3" },
   };
   const DEFAULT_COLOR = { fill:"#22223300", stroke:"#555577", text:"#aaa", badge:"#555577" };
 
   const parseMasalaColor = (txt = "") => {
-    const m = txt.match(/^([مخدت])\s*[—–-]\s*/);
+    const m = txt.match(/^([مخدتع])\s*[—–-]\s*/);
     return m ? { colorKey:m[1], text:txt.slice(m[0].length).trim() } : { colorKey:null, text:txt.trim() };
   };
 
@@ -1126,6 +1227,7 @@ function AyahMindMap({ note, width }) {
     { label:"د — أدلة",    color:"#A3E635", textColor:"#3d6600" },
     { label:"خ — خلاصة",  color:"#D6B4FC", textColor:"#5a1f8a" },
     { label:"ت — تربوية", color:"#FF9F1C", textColor:"#7a4000" },
+    { label:"ع — معاني",  color:"#2196F3", textColor:"#0a47a0" },
     { label:"وسوم",        color:"#E91E8C", textColor:"#a0006a" },
   ];
   const legendX  = 40;
@@ -1399,11 +1501,17 @@ function parseNotes(text) {
         if (!note.colorKeys.includes("ت")) note.colorKeys.push("ت");
         continue;
       }
+      // ع: معاني → masail
+      if (/^ع[:：]/.test(line)) {
+        note.masail.push("ع — " + line.replace(/^ع[:：]\s*/, ""));
+        if (!note.colorKeys.includes("ع")) note.colorKeys.push("ع");
+        continue;
+      }
       // مسألة ١: [م/خ/د/ت]: text  or  مسألة ١: text
       if (/^مسألة\s*[\d٠-٩]*[:：]/.test(line)) {
         const body = line.replace(/^مسألة\s*[\d٠-٩]*[:：]\s*/, "");
         // detect inline color key: "خ: text" or "م — text"
-        const colorMatch = body.match(/^([مخدت])[:：]\s*(.+)/);
+        const colorMatch = body.match(/^([مخدتع])[:：]\s*(.+)/);
         if (colorMatch) {
           const [, ck, txt] = colorMatch;
           note.masail.push(`${ck} — ${txt}`);
@@ -1505,9 +1613,9 @@ function QuickInputView({ onSaveNotes }) {
 
 مهمتك الوحيدة: حول الملاحظات أدناه إلى هذا الـ JSON بالضبط:
 
-{"notes":[{"surah":"اسم السورة","ayahFrom":"رقم","ayahTo":"رقم","page":"رقم","colorKeys":[],"meaning":"المعنى الإجمالي","masail":["م — نص","خ — نص","د — نص","ت — نص"],"reflection":"الفوائد","topics":["من القائمة فقط"],"tags":["وسم"]}]}
+{"notes":[{"surah":"اسم السورة","ayahFrom":"رقم","ayahTo":"رقم","page":"رقم","colorKeys":[],"meaning":"المعنى الإجمالي","masail":["م — نص","خ — نص","د — نص","ت — نص","ع — نص"],"reflection":"الفوائد","topics":["من القائمة فقط"],"tags":["وسم"]}]}
 
-قواعد المسائل: كل مسألة تبدأ بـ "مسألة N: [م/خ/د/ت]: النص" حيث م — أحكام | خ — خلاصة | د — أدلة | ت — تربوية. في الـ JSON ضع كل مسألة بصيغة "م — نص" أو "خ — نص" إلخ. حقل "reflection" للفوائد والاستنباطات. "الموضوعات المختارة" تذهب إلى topics.
+قواعد المسائل: كل مسألة تبدأ بـ "مسألة N: [م/خ/د/ت/ع]: النص" حيث م — أحكام | خ — خلاصة | د — أدلة | ت — تربوية | ع — معاني. في الـ JSON ضع كل مسألة بصيغة "م — نص" أو "خ — نص" إلخ. حقل "reflection" للفوائد والاستنباطات. "الموضوعات المختارة" تذهب إلى topics.
 
 الموضوعات المتاحة فقط:
 التوحيد ونفي الشرك، الأسماء والصفات، الإيمان بالغيب، الإيمان بالملائكة، الإيمان بالكتب، القضاء والقدر، التوبة والمغفرة، تزكية النفس، الخوف والرجاء، الشكر والصبر، الإخلاص والنية، يوم القيامة وأهواله، الجنة ونعيمها، النار وعذابها، الحساب والميزان، الشفاعة، قصص الأنبياء، قصص الأمم السابقة، العبرة من القصص، العبادات، المعاملات، الأسرة والنكاح، الحدود والعقوبات، طبائع النفس البشرية، الغفلة والتذكير، الابتلاء والاختبار، الموت وسكراته، آيات الكون والطبيعة، الخلق والتدبير، التفكر والتأمل، صفات المنافقين، صفات الكافرين، مصير المكذبين، الأمر بالمعروف والنهي عن المنكر، العلاقة مع غير المسلمين، الجهاد والدفاع
@@ -2012,6 +2120,7 @@ export default function App() {
   };
 
   const deleteNote = i => setNotes(n=>n.filter((_,idx)=>idx!==i));
+  const updateNote = (i, updatedNote) => setNotes(prev => prev.map((n,idx) => idx===i ? updatedNote : n));
   const updateIntro = (surahName, intro) => setSurahIntros(s=>({...s,[surahName]:intro}));
 
   const allTags = [...new Set(notes.flatMap(n=>n.tags))];
@@ -2263,7 +2372,7 @@ export default function App() {
                 return (
                   <div key={surahName} style={{ marginBottom:28 }}>
                     <div style={{ color:"#555", fontSize:12, marginBottom:8 }}>{surahNotes.length} ملاحظة</div>
-                    {surahNotes.map((n,i)=><NoteCard key={i} note={n} index={notes.indexOf(n)} onDelete={deleteNote} onTagClick={t=>{setFilterTag(t);}} />)}
+                    {surahNotes.map((n,i)=><NoteCard key={i} note={n} index={notes.indexOf(n)} onDelete={deleteNote} onUpdate={updateNote} onTagClick={t=>{setFilterTag(t);}} />)}
                   </div>
                 );
               })
