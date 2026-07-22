@@ -354,7 +354,7 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
         const badge = colorKey ? `<span style="background:${COLOR_SYSTEM.find(c=>c.key===colorKey)?.color||"#eee"};color:#111;border-radius:12px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px">${colorKey}</span>` : "";
         return `<div class="masala-row" style="background:${bg};border:1px solid ${br};border-radius:8px;padding:7px 12px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px">
           <span style="color:#aaa;font-size:11px;min-width:20px;padding-top:2px">${ARABIC_ORDINALS[i] || i+1}</span>
-          <div style="flex:1;color:#222;font-size:14px;line-height:1.8">${badge}${text}</div>
+          <div style="flex:1;color:#222;font-size:14px;line-height:1.8;white-space:pre-wrap;word-wrap:break-word">${badge}${text.replace(/\n/g,"<br>")}</div>
         </div>`;
       }).join("") : "";
 
