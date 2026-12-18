@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 
-// ── نظام الألوان الأربعة ──
+// ── نظام الألوان الخمسة ──
 const COLOR_SYSTEM = [
-  { key:"م", label:"أحكام فقهية",   desc:"مسألة فقهية أو حكم رئيسي",              color:"#FFF275", bg:"#FFF27522", border:"#FFF27566", dark:"#8a8600" },
+  { key:"ف", label:"أحكام فقهية",   desc:"مسألة فقهية أو حكم رئيسي",              color:"#FFF275", bg:"#FFF27522", border:"#FFF27566", dark:"#8a8600" },
   { key:"خ", label:"خلاصة وترجيح", desc:"خلاصة المسألة وترجيح القرطبي النهائي",  color:"#D6B4FC", bg:"#D6B4FC22", border:"#D6B4FC66", dark:"#5a1f8a" },
   { key:"د", label:"أدلة وأحاديث", desc:"دليل، حديث نبوي، أو سبب نزول",          color:"#A3E635", bg:"#A3E63522", border:"#A3E63566", dark:"#3d6600" },
   { key:"ت", label:"لطائف تربوية", desc:"لفتة تربوية، موعظة، أو ملاحظة شخصية",  color:"#FF9F1C", bg:"#FF9F1C22", border:"#FF9F1C66", dark:"#7a4000" },
-  { key:"ع", label:"معاني",          desc:"معاني الآية وشرح مفرداتها",              color:"#2196F3", bg:"#2196F322", border:"#2196F355", dark:"#0a47a0" },
+  { key:"م", label:"معاني",          desc:"معاني الآية وشرح مفرداتها",              color:"#2196F3", bg:"#2196F322", border:"#2196F355", dark:"#0a47a0" },
 ];
 
 const TOPICS = [
@@ -271,16 +271,17 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
   } = opts;
 
   // ── Color helpers (print-safe: solid light backgrounds, dark text) ──
-  const MASALA_BG     = { م:"#FFF9D6", خ:"#F0E8FF", د:"#EDFAD4", ت:"#FFF0D6", ع:"#E3F2FD" };
-  const MASALA_BORDER = { م:"#e8d060", خ:"#b090e0", د:"#80cc40", ت:"#e08020", ع:"#90c4f0" };
-  const MASALA_COLOR  = { م:"#6b5900", خ:"#4a1878", د:"#2d5200", ت:"#6b3000", ع:"#0a47a0" };
+  const MASALA_BG     = { ف:"#FFF9D6", خ:"#F0E8FF", د:"#EDFAD4", ت:"#FFF0D6", م:"#E3F2FD" };
+  const MASALA_BORDER = { ف:"#e8d060", خ:"#b090e0", د:"#80cc40", ت:"#e08020", م:"#90c4f0" };
+  const MASALA_COLOR  = { ف:"#6b5900", خ:"#4a1878", د:"#2d5200", ت:"#6b3000", م:"#0a47a0" };
 
   // Color system cards for legend — print-safe solid backgrounds
   const CARD_STYLES = {
-    م: { bg:"#FFF9D6", text:"#6b5900" },
+    ف: { bg:"#FFF9D6", text:"#6b5900" },
     خ: { bg:"#F0E8FF", text:"#4a1878" },
     د: { bg:"#EDFAD4", text:"#2d5200" },
     ت: { bg:"#FFF0D6", text:"#6b3000" },
+    م: { bg:"#E3F2FD", text:"#0a47a0" },
   };
 
   // ── Legend page ──
@@ -345,7 +346,7 @@ function generateExportHTML(notes, surahIntros, opts = {}) {
       // masail with color-coded rows
       const masailRows = includeMasail ? (note.masail || []).filter(m => m?.trim()).map((m, i) => {
         const { colorKey, text } = (() => {
-          const match = m.match(/^([مخدتع])\s*[—–-]\s*/);
+          const match = m.match(/^([فخدتم])\s*[—–-]\s*/);
           return match ? { colorKey: match[1], text: m.slice(match[0].length).trim() } : { colorKey: null, text: m.trim() };
         })();
         const bg  = colorKey ? MASALA_BG[colorKey]     : "#f5f5f533";
@@ -452,6 +453,25 @@ function saveToStorage(key, data) {
   try { localStorage.setItem(key, JSON.stringify(data)); } catch {}
 }
 
+// ── Color-letter migration (old scheme → new): single simultaneous pass ──
+const COLOR_SCHEME_KEY     = "tafsir-color-scheme";
+const COLOR_SCHEME_VERSION = "2";
+const LEGACY_COLOR_MAP     = { "م":"ف", "ع":"م" };
+const mapLegacyKey = k => (Object.prototype.hasOwnProperty.call(LEGACY_COLOR_MAP, k) ? LEGACY_COLOR_MAP[k] : k);
+
+function migrateLegacyNote(n) {
+  if (!n || typeof n !== "object") return n;
+  const masail = Array.isArray(n.masail)
+    ? n.masail.map(m => typeof m === "string"
+        ? m.replace(/^([مع])(\s*[—–-]\s*)/, (_, k, rest) => mapLegacyKey(k) + rest)
+        : m)
+    : n.masail;
+  const colorKeys = Array.isArray(n.colorKeys)
+    ? [...new Set(n.colorKeys.map(mapLegacyKey))]
+    : n.colorKeys;
+  return { ...n, masail, colorKeys };
+}
+
 // ── Highlight badge ──
 function HighlightBadge({ colorKey, size = "md" }) {
   const cs = COLOR_SYSTEM.find(c => c.key === colorKey);
@@ -549,7 +569,7 @@ const ARABIC_ORDINALS = ["الأولى","الثانية","الثالثة","ال�
 
 // ── Masail color prefix parser ──
 function parseMasalaColor(text = "") {
-  const match = text.match(/^([مخدتع])\s*[—–-]\s*/);
+  const match = text.match(/^([فخدتم])\s*[—–-]\s*/);
   if (match) return { colorKey: match[1], text: text.slice(match[0].length).trim() };
   return { colorKey: null, text: text.trim() };
 }
@@ -1033,16 +1053,16 @@ function AyahMindMap({ note, width }) {
 
   // ── Color map (CSS fill via style={} for 8-digit hex alpha support) ──
   const COLOR_MAP = {
-    م: { fill:"#FFF27533", stroke:"#FFF275", text:"#8a8600",  badge:"#FFF275" },
+    ف: { fill:"#FFF27533", stroke:"#FFF275", text:"#8a8600",  badge:"#FFF275" },
     خ: { fill:"#D6B4FC33", stroke:"#D6B4FC", text:"#5a1f8a",  badge:"#D6B4FC" },
     د: { fill:"#A3E63533", stroke:"#A3E635", text:"#3d6600",  badge:"#A3E635" },
     ت: { fill:"#FF9F1C33", stroke:"#FF9F1C", text:"#7a4000",  badge:"#FF9F1C" },
-    ع: { fill:"#2196F333", stroke:"#2196F3", text:"#0a47a0",  badge:"#2196F3" },
+    م: { fill:"#2196F333", stroke:"#2196F3", text:"#0a47a0",  badge:"#2196F3" },
   };
   const DEFAULT_COLOR = { fill:"#22223300", stroke:"#555577", text:"#aaa", badge:"#555577" };
 
   const parseMasalaColor = (txt = "") => {
-    const m = txt.match(/^([مخدتع])\s*[—–-]\s*/);
+    const m = txt.match(/^([فخدتم])\s*[—–-]\s*/);
     return m ? { colorKey:m[1], text:txt.slice(m[0].length).trim() } : { colorKey:null, text:txt.trim() };
   };
 
@@ -1223,11 +1243,11 @@ function AyahMindMap({ note, width }) {
 
   // ── Legend (light gray bg, evenly spaced color swatches) ──
   const LEGEND_ITEMS = [
-    { label:"م — أحكام",   color:"#FFF275", textColor:"#8a8600" },
+    { label:"ف — أحكام",   color:"#FFF275", textColor:"#8a8600" },
     { label:"د — أدلة",    color:"#A3E635", textColor:"#3d6600" },
     { label:"خ — خلاصة",  color:"#D6B4FC", textColor:"#5a1f8a" },
     { label:"ت — تربوية", color:"#FF9F1C", textColor:"#7a4000" },
-    { label:"ع — معاني",  color:"#2196F3", textColor:"#0a47a0" },
+    { label:"م — معاني",  color:"#2196F3", textColor:"#0a47a0" },
     { label:"وسوم",        color:"#E91E8C", textColor:"#a0006a" },
   ];
   const legendX  = 40;
@@ -1501,17 +1521,17 @@ function parseNotes(text) {
         if (!note.colorKeys.includes("ت")) note.colorKeys.push("ت");
         continue;
       }
-      // ع: معاني → masail
-      if (/^ع[:：]/.test(line)) {
-        note.masail.push("ع — " + line.replace(/^ع[:：]\s*/, ""));
-        if (!note.colorKeys.includes("ع")) note.colorKeys.push("ع");
+      // ف: أحكام فقهية → masail
+      if (/^ف[:：]/.test(line)) {
+        note.masail.push("ف — " + line.replace(/^ف[:：]\s*/, ""));
+        if (!note.colorKeys.includes("ف")) note.colorKeys.push("ف");
         continue;
       }
-      // مسألة ١: [م/خ/د/ت]: text  or  مسألة ١: text
+      // مسألة ١: [ف/خ/د/ت/م]: text  or  مسألة ١: text
       if (/^مسألة\s*[\d٠-٩]*[:：]/.test(line)) {
         const body = line.replace(/^مسألة\s*[\d٠-٩]*[:：]\s*/, "");
-        // detect inline color key: "خ: text" or "م — text"
-        const colorMatch = body.match(/^([مخدتع])[:：]\s*(.+)/);
+        // detect inline color key: "خ: text" or "ف — text"
+        const colorMatch = body.match(/^([فخدتم])[:：]\s*(.+)/);
         if (colorMatch) {
           const [, ck, txt] = colorMatch;
           note.masail.push(`${ck} — ${txt}`);
@@ -1613,9 +1633,9 @@ function QuickInputView({ onSaveNotes }) {
 
 مهمتك الوحيدة: حول الملاحظات أدناه إلى هذا الـ JSON بالضبط:
 
-{"notes":[{"surah":"اسم السورة","ayahFrom":"رقم","ayahTo":"رقم","page":"رقم","colorKeys":[],"meaning":"المعنى الإجمالي","masail":["م — نص","خ — نص","د — نص","ت — نص","ع — نص"],"reflection":"الفوائد","topics":["من القائمة فقط"],"tags":["وسم"]}]}
+{"notes":[{"surah":"اسم السورة","ayahFrom":"رقم","ayahTo":"رقم","page":"رقم","colorKeys":[],"meaning":"المعنى الإجمالي","masail":["ف — نص","خ — نص","د — نص","ت — نص","م — نص"],"reflection":"الفوائد","topics":["من القائمة فقط"],"tags":["وسم"]}]}
 
-قواعد المسائل: كل مسألة تبدأ بـ "مسألة N: [م/خ/د/ت/ع]: النص" حيث م — أحكام | خ — خلاصة | د — أدلة | ت — تربوية | ع — معاني. في الـ JSON ضع كل مسألة بصيغة "م — نص" أو "خ — نص" إلخ. حقل "reflection" للفوائد والاستنباطات. "الموضوعات المختارة" تذهب إلى topics.
+قواعد المسائل: كل مسألة تبدأ بـ "مسألة N: [ف/خ/د/ت/م]: النص" حيث ف — أحكام فقهية | خ — خلاصة | د — أدلة | ت — تربوية | م — معاني. في الـ JSON ضع كل مسألة بصيغة "ف — نص" أو "خ — نص" إلخ. حقل "reflection" للفوائد والاستنباطات. "الموضوعات المختارة" تذهب إلى topics.
 
 الموضوعات المتاحة فقط:
 التوحيد ونفي الشرك، الأسماء والصفات، الإيمان بالغيب، الإيمان بالملائكة، الإيمان بالكتب، القضاء والقدر، التوبة والمغفرة، تزكية النفس، الخوف والرجاء، الشكر والصبر، الإخلاص والنية، يوم القيامة وأهواله، الجنة ونعيمها، النار وعذابها، الحساب والميزان، الشفاعة، قصص الأنبياء، قصص الأمم السابقة، العبرة من القصص، العبادات، المعاملات، الأسرة والنكاح، الحدود والعقوبات، طبائع النفس البشرية، الغفلة والتذكير، الابتلاء والاختبار، الموت وسكراته، آيات الكون والطبيعة، الخلق والتدبير، التفكر والتأمل، صفات المنافقين، صفات الكافرين، مصير المكذبين، الأمر بالمعروف والنهي عن المنكر، العلاقة مع غير المسلمين، الجهاد والدفاع
@@ -1693,7 +1713,7 @@ ${userNotes}`;
 مسألة ١: خ: ما المراد بالعبد في الآية؟
 مسألة ٢: د: لماذا أضاف الهاء في الأخير؟
 مسألة ٣: ت: القرآن أفضل الكتب السماوية
-مسألة ٤: م: الحمد لله الذي أنزل القرآن على محمد
+مسألة ٤: ف: حكم قراءة البسملة في الصلاة
 
 الفوائد والاستنباطات + ما استوقفني + استفسارات:
 
@@ -1702,7 +1722,8 @@ ${userNotes}`;
 وسوم: القرطبي، فضائل القرآن`}</pre>
         </div>
         <div style={{ marginTop:10, color:"#666", fontSize:11, lineHeight:1.8 }}>
-          <strong style={{color:"#C9A84C"}}>م:</strong> المعنى الإجمالي &nbsp;·&nbsp;
+          <strong style={{color:"#2196F3"}}>م:</strong> المعنى الإجمالي &nbsp;·&nbsp;
+          <strong style={{color:"#FFF275"}}>ف:</strong> حكم فقهي &nbsp;·&nbsp;
           <strong style={{color:"#D6B4FC"}}>خ:</strong> خلاصة القرطبي &nbsp;·&nbsp;
           <strong style={{color:"#A3E635"}}>د:</strong> دليل أو حديث &nbsp;·&nbsp;
           <strong style={{color:"#FF9F1C"}}>ت:</strong> لطيفة تربوية &nbsp;·&nbsp;
@@ -1990,8 +2011,17 @@ export default function App() {
 
   // Load from storage on mount
   useEffect(() => {
-    const savedNotes  = loadFromStorage(STORAGE_KEY_NOTES, []);
+    let savedNotes    = loadFromStorage(STORAGE_KEY_NOTES, []);
     const savedIntros = loadFromStorage(STORAGE_KEY_INTROS, {});
+    let schema = null;
+    try { schema = localStorage.getItem(COLOR_SCHEME_KEY); } catch {}
+    if (schema !== COLOR_SCHEME_VERSION) {
+      if (Array.isArray(savedNotes)) {
+        savedNotes = savedNotes.map(migrateLegacyNote);
+        saveToStorage(STORAGE_KEY_NOTES, savedNotes);
+      }
+      try { localStorage.setItem(COLOR_SCHEME_KEY, COLOR_SCHEME_VERSION); } catch {}
+    }
     setNotes(savedNotes);
     setSurahIntros(savedIntros);
     setReady(true);
@@ -2016,6 +2046,7 @@ export default function App() {
   const exportBackup = () => {
     const backup = {
       version: 2,
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       notesCount: notes.length,
       notes,
@@ -2069,10 +2100,11 @@ export default function App() {
         if (!data.notes || !Array.isArray(data.notes)) throw new Error("ملف غير صالح");
         const confirmMsg = `سيتم إضافة ${data.notes.length} ملاحظة إلى ملاحظاتك الحالية (${notes.length}).\nهل تريدين الاستمرار؟`;
         if (!window.confirm(confirmMsg)) return;
+        const incoming = data.schemaVersion == null ? data.notes.map(migrateLegacyNote) : data.notes;
         setNotes(prev => {
           // تجنب التكرار بناءً على surah+ayahFrom+ayahTo
           const existing = new Set(prev.map(n => `${n.surah}-${n.ayahFrom}-${n.ayahTo}`));
-          const newOnes  = data.notes.filter(n => !existing.has(`${n.surah}-${n.ayahFrom}-${n.ayahTo}`));
+          const newOnes  = incoming.filter(n => !existing.has(`${n.surah}-${n.ayahFrom}-${n.ayahTo}`));
           return [...newOnes, ...prev];
         });
         if (data.surahIntros) setSurahIntros(prev => ({ ...data.surahIntros, ...prev }));
